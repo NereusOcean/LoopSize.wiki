@@ -153,3 +153,39 @@ void MainWindow::on_actionOpen_file_triggered()
 }
 ```
 
+# 2.3Слот обработки сохранения изображения on_save_triggered()
+
+
+void MainWindow::on_actionSave_file_triggered()
+
+
+В слоте вызывается функция QFileDialog::getSaveFileName(), которая отображает окно выбора пути для сохранения изображения. После этого запускается функция saveImage() класса Image, которая возвращает номер ошибки. Если во время сохранения изображения происходит ошибка, то запускается функция QMessageBox::critical(), которая выводит окно с ошибкой.
+
+
+```
+void MainWindow::on_actionSave_file_triggered()
+{
+    if (img->W == 0 || img->H == 0) {
+    QMessageBox::critical(this, "Error", "To save image, upload it.");
+    return;
+    }
+
+    QString filePath = QFileDialog::getSaveFileName(nullptr, "Choise picture bmp", "/home", "*.bmp");
+
+    switch(img->saveImage(filePath.toLocal8Bit().constData())){
+        case -1:
+        QMessageBox::critical(this, "Error", "Unable to save blank image");
+        return;
+    case -2:
+        QMessageBox::critical(this, "Error path", "The save path was entered incorrectly, try again.");
+        return;
+    default:
+        info->info.name = QFileInfo(filePath).baseName();
+        info->info.path = QFileInfo(filePath).path() + "/" + info->info.name +".bmp";
+        break;
+    }
+
+}
+
+```
+
