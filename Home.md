@@ -220,7 +220,7 @@ void MainWindow::on_ApplyButtonRgb_clicked()
 }
 ```
 
-# 2.7 Слот обработки нажатия на кнопку меню отрисовки квадрата on_drawingSquare_clicked()
+# 2.5 Слот обработки нажатия на кнопку меню отрисовки квадрата on_drawingSquare_clicked()
 
 void MainWindow::on_drawingSquare_clicked();
 
@@ -244,7 +244,7 @@ void MainWindow::on_drawingSquare_clicked()
 }
 ```
 
-# 2.8 Слот обработки нажатия на кнопку отрисовки квадрата on_Draw_clicked()
+# 2.6 Слот обработки нажатия на кнопку отрисовки квадрата on_Draw_clicked()
 
 
 void MainWindow::on_Draw_clicked();
@@ -272,7 +272,7 @@ void MainWindow::on_Draw_clicked();
     ui->windowOfPic->setPixmap(image.scaled(w,h, Qt::KeepAspectRatio));
 }
 ```
-# 2.8 Слот обработки нажатия на кнопку поворота части изображения on_pushButton_clicked()
+# 2.7 Слот обработки нажатия на кнопку поворота части изображения on_pushButton_clicked()
 
 void MainWindow::on_pushButton_clicked();
 
@@ -311,7 +311,7 @@ void MainWindow::on_pushButton_clicked()
 }
 ```
 
-# 2.9 Слот обработки нажатия на кнопку меню поворота части изображения on_rotateImageButton_clicked()
+# 2.8 Слот обработки нажатия на кнопку меню поворота части изображения on_rotateImageButton_clicked()
 
 
 void MainWindow::on_rotateImageButton_clicked();
@@ -468,7 +468,7 @@ int classBmp::saveImage(const char *file) {
 ```
 
 
-## 3.4 Функция rgb-компонента rgb_comp()
+## 3.3 Функция rgb-компонента rgb_comp()
 
 int classBmp::rgb_comp(QString comp, int value);
 
@@ -498,7 +498,7 @@ int classBmp::rgb_comp(QString comp, int value) {
     }
 ```
 
-## 3.5 Функция отрисовки квадрата с диагоналями DrawSquare()
+## 3.4 Функция отрисовки квадрата с диагоналями DrawSquare()
 
 int classBmp::DrawSquare(uint32_t x1, uint32_t y1, uint32_t len, uint32_t widthLine1, uint32_t *arrColor, bool fill, uint32_t *fillColor);
 
@@ -571,7 +571,7 @@ int classBmp::DrawSquare(uint32_t x1, uint32_t y1, uint32_t len, uint32_t widthL
 ```
 
 
-## 3.6	Функция поворота части изображения rotate()
+## 3.5	Функция поворота части изображения rotate()
 
 int classBmp::rotate(int x1, int y1, int len, QString rotate);
 
@@ -626,3 +626,7 @@ int classBmp::rotate(int x1, int y1, int len, QString rotate){
         return 0;
     }
 ```
+# Тестирование программы.
+
+Запуск программы:
+![](https://sun1-91.userapi.com/VeYCkHI0ohPaapqAxSIxUndQmPDMrzBNFYF2Lw/Hrpmc48RAqs.jpg)
