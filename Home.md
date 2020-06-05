@@ -635,3 +635,25 @@ int classBmp::rotate(int x1, int y1, int len, QString rotate){
 **Загрузка изображения:**
 
 ![](https://sun1-18.userapi.com/pCCPUTH9VSlfEs_kwOssnAvzPqvupgPjN7hO6Q/hHf2n-VI_98.jpg)
+
+
+**Отрисовка квадрата:**
+
+![](https://sun1-95.userapi.com/T4fYZ7tVAQUJqwRS5Zdp3uGTZBzS8jZK4lRt8A/PqMivDqPGTc.jpg)
+
+
+**Поворот части изображения:**
+
+![](https://sun1-19.userapi.com/LDNpd_yC0ba8kcUjTphiVZdKPnt0EnKpcVH5GQ/h2btG0bYQZ4.jpg)
+
+**Смена rgb компоненты:**
+
+![](https://sun1-22.userapi.com/w9TrOc3BGQLlpyzu1hq_zUYmklOk286Rvrgj-g/vQ6zgpO-8Fc.jpg)
+
+**Информация о файле:**
+
+![](https://sun1-28.userapi.com/Bfmeqe6TdIeW7vpLz25Hmm0UT_YTxNlUGAqvMQ/DLPtr0HfiC8.jpg)
+
+**Сохранение файла:**
+
+![](https://sun1-94.userapi.com/NRaPMbf5x1Q5uV9Hd7P0QgXR1CQEfSsWXtn5kA/0yGd-yywynE.jpg)
