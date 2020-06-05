@@ -1,4 +1,4 @@
-### ВВЕДЕНИЕ
+## ВВЕДЕНИЕ
 
 Приложение написано на языке С++ с использованием фреймворка Qt. Для работы с файлом bmp был создан класс Bmp, алгоритмы для обработки bmp- изображения были написаны на базе использования средств Qt.
 
@@ -362,3 +362,173 @@ void MainWindow::on_info_file_triggered()
 
 }
 ```
+
+
+***
+
+
+# Функции класса Image
+3.1	Функция загрузки изображения loadImage()
+
+int Image::loadImage(const char *file);
+
+Функция принимает указатель на строку, являющуюся путем к файлу, который нужно открыть. Функцией fopen() открывает файл для считывания, а функцией fread() осуществляется считывание структур BITMAPFILEHEADER и BITMAPINFO. Далее под массив rgb выделяется память функцией new RGB*[]. В помощью вложенного цикла for и функции fread() считывается каждый пиксель изображения и помещается в массив rgb. Возвращаемым значением является -1 или -2, в случае возникновения ошибки при считывании или 0, если ошибок не было.
+
+int Image::loadImage(const char *file) { FILE* f = fopen(file, "rb");
+if (!f)
+return -1;
+fread(&bfh, sizeof(bfh), 1, f); fread(&bih, sizeof(bih), 1, f);
+if (bih.height > 10000 || bih.width > 10000) return -2;
+size_t padding = 0;
+if ((bih.width*3) % 4)
+padding = 4 - (bih.width*3) % 4; rgb = new RGB* [bih.height];
+for (int i = 0; i < bih.height; i++){ rgb[i] = new RGB[bih.width + 1];
+}
+fseek(f, long(bfh.bfOffBits), SEEK_SET); for (int i = 0; i < bih.height; i++) {
+int j;
+for (j = 0; j < bih.width; j++){ fread(&rgb[i][j], sizeof(RGB), 1, f);
+}
+if (padding)
+fread(&rgb[i][j], padding, 1, f);
+}
+fclose(f); return 0;
+}
+ 
+3.2	Функция сохранения изображения saveImage()
+
+int Image::saveImage(const char* file);
+Функция принимает указатель на строку, являющуюся путем к файлу для сохранения. Функцией fopen() открывает файл для записи, а функцией fwrite() осуществляется запись в файл структур BITMAPFILEHEADER и BITMAPINFO. В	помощью вложенного цикла for и функции fwrite() каждый пиксель изображения из массива rgb записывается в файл. Возвращаемым значением является -1, в случае возникновения ошибки при считывании или 0, если ошибок не было.
+
+int Image::saveImage(const char* file) { FILE* f = fopen(file, "wb");
+if (!f)
+return -1;
+fwrite(&bfh, sizeof(bfh), 1, f); fwrite(&bih, sizeof(bih), 1, f); size_t padding = 0;
+if ((bih.width*3) % 4)
+padding = 4 - (bih.width*3) % 4; fseek(f, long(bfh.bfOffBits), SEEK_SET); for (int i = 0; i < bih.height; i++) {
+int j;
+for (j = 0; j < bih.width; j++){ fwrite(&rgb[i][j], sizeof(RGB), 1, f);
+}
+if (padding)
+fwrite(&rgb[i][j], padding, 1, f);
+}
+fclose(f); return 0;
+}
+
+3.3	Функция получения пиксельной карты getPixmap()
+
+QPixmap Image::getPixmap();
+
+Создается указатель на экземпляр класса QImage *image и объявляется переменная pixel типа QColor. С помощью вложенного цикла for определяются цветовые компоненты пикселя pixel и функцией setPixel() устанавливаются в переменную *image. Далее функция getPixmap() возвращает пиксельную карту изображения, используя функцию fromImage().
+
+QPixmap Image::getPixmap(){
+ 
+QImage *image = new QImage(bih.biWidth, bih.biHeight, QImage::Format_RGB16); QColor pixel;
+for (int i = bih.biHeight - 1; i >= 0; i--) { for (int j = 0; j < bih.biWidth; j++) { pixel.setRed(rgb[i][j].red); pixel.setGreen(rgb[i][j].green); pixel.setBlue(rgb[i][j].blue);
+image->setPixel(j, bih.biHeight - i - 1, pixel.rgb());
+}
+}
+return QPixmap::fromImage(*image);
+}
+3.4	Функция rgb-компонента rgb_comp()
+
+int Image::rgb_comp(int comp, int value);
+
+Функция принимает значение компоненты, которую необходимо изменить, и саму компоненту. Затем устанавливает значение данной компоненты в 0 или 255 для всего изображения.
+int Image::rgb_comp(int comp, int value) { if (comp == R) {
+for (int i = 0; i < bih.height; i++) for (int j = 0; j < bih.width; j++)
+rgb[i][j].red = uchar(value);
+} else if (comp == G) {
+for (int i = 0; i < bih.height; i++) for (int j = 0;  j < bih.width; j++)
+rgb[i][j].green = uchar(value);
+} else if (comp == B) {
+for (int i = 0; i < bih.height; i++) for (int j = 0; j < bih.width; j++)
+rgb[i][j].blue = uchar(value);
+}
+
+return 0;
+}
+
+3.5	Функция отрисовки квадрата с диагоналями drawSquare()
+
+int Image::drawSquare(int x, int y, int len, int thick, QColor color, bool fill, QColor fcolor);
+
+Функция принимает координаты левого верхнего угла, толщину линий, цвет, флаг на заливку и цвет заливки. С помощью вложенных циклов for отрисовываются сначала горизонтальные линии, затем вертикальные и диагонали. После проверяется: установлен ли флаг на заливку, если да, то квадрат заливается цветом fcolor.
+ 
+int Image::drawSquare(int x, int y, int len, int thick, QColor color, bool fill, QColor fcolor) {
+
+if (fill) {
+for (int j = bih.height - y - 2; j >= bih.height - y - len; j--) for (int i = x + 1; i < x + len; i++) {
+rgb[j][i].red = uchar(fcolor.red()); rgb[j][i].green = uchar(fcolor.green()); rgb[j][i].blue = uchar(fcolor.blue());
+}
+}
+
+for (int i = x - thick + 1; i <= x + len + thick - 1; i++) for (int j = 0; j < thick; j++) {
+rgb[bih.height - y + j - 1][i].red = uchar(color.red()); rgb[bih.height - y + j - 1][i].green = uchar(color.green()); rgb[bih.height - y + j - 1][i].blue = uchar(color.blue());
+
+rgb[bih.height - y - len - j - 1][i].red = uchar(color.red()); rgb[bih.height - y - len - j - 1][i].green = uchar(color.green()); rgb[bih.height - y - len - j - 1][i].blue = uchar(color.blue());
+}
+
+for (int i = bih.height - 1 - y + thick - 1; i >= bih.height - 1 - y - len - thick + 1; i--) for (int j = 0; j < thick; j++) {
+rgb[i][x - j].red = uchar(color.red());
+rgb[i][x - j].green = uchar(color.green());
+rgb[i][x - j].blue = uchar(color.blue());
+
+rgb[i][x + len + j].red = uchar(color.red()); rgb[i][x + len + j].green = uchar(color.green()); rgb[i][x + len + j].blue = uchar(color.blue());
+}
+
+for (int i = 0; i < len; i++)
+for (int j = 0; j < thick; j++) {
+rgb[bih.height-y-i-1][x + len - i - j].red = uchar(color.red()); rgb[bih.height-y-i-1][x + len - i - j].green = uchar(color.green()); rgb[bih.height-y-i-1][x + len - i - j].blue = uchar(color.blue());
+
+rgb[bih.height-y-i-1][x + len - i + j].red = uchar(color.red()); rgb[bih.height-y-i-1][x + len - i + j].green = uchar(color.green()); rgb[bih.height-y-i-1][x + len - i + j].blue = uchar(color.blue());
+
+rgb[bih.height-y-len+i-1][x + len - i - j].red = uchar(color.red()); rgb[bih.height-y-len+i-1][x + len - i - j].green = uchar(color.green()); rgb[bih.height-y-len+i-1][x + len - i - j].blue = uchar(color.blue());
+
+rgb[bih.height-y-len+i-1][x + len - i + j].red = uchar(color.red()); rgb[bih.height-y-len+i-1][x + len - i + j].green = uchar(color.green());
+ 
+rgb[bih.height-y-len+i-1][x + len - i + j].blue = uchar(color.blue());
+}
+
+return 0;
+}
+
+
+
+
+
+3.6	Функция поворота части изображения rotate()
+
+int Image::rotate(int x, int y, int len, bool rotate90, bool rotate180);
+
+Функция принимает координаты прямоугольной области и флаги rotate90 и rotate180, которые определяют на какой угол поворачивать части в области.
+
+int Image::rotate(int x, int y, int len, bool rotate90, bool rotate180) { if (rotate90){
+for (int m=0; m<3; m++) for (int i = 0; i<len; i++)
+for (int j = i; j<len-i; j++){
+RGB tmp = rgb[bih.height-y-i][x + j];
+rgb[bih.height-y-i][x + j] = rgb[bih.height-y-j][x + len - i]; rgb[bih.height-y-j][x + len - i] = rgb[bih.height-y-len+i][x + len - j]; rgb[bih.height-y-len+i][x + len - j] = rgb[bih.height-y-len+j][x + i]; rgb[bih.height-y-len+j][x + i] = tmp;
+
+}
+}
+else if (rotate180){
+for (int m=0; m<2; m++) for (int i = 0; i<len; i++)
+for (int j = i; j<len-i; j++){
+RGB tmp = rgb[bih.height-y-i][x + j];
+rgb[bih.height-y-i][x + j] = rgb[bih.height-y-j][x + len - i]; rgb[bih.height-y-j][x + len - i] = rgb[bih.height-y-len+i][x + len - j]; rgb[bih.height-y-len+i][x + len - j] = rgb[bih.height-y-len+j][x + i]; rgb[bih.height-y-len+j][x + i] = tmp;
+
+}
+}
+else {
+for (int i = 0; i<len; i++)
+for (int j = i; j<len-i; j++){
+RGB tmp = rgb[bih.height-y-i][x + j];
+rgb[bih.height-y-i][x + j] = rgb[bih.height-y-j][x + len - i]; rgb[bih.height-y-j][x + len - i] = rgb[bih.height-y-len+i][x + len - j]; rgb[bih.height-y-len+i][x + len - j] = rgb[bih.height-y-len+j][x + i];
+ 
+rgb[bih.height-y-len+j][x + i] = tmp;
+
+}
+}
+
+return 0;
+}
+
