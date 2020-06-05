@@ -219,3 +219,56 @@ void MainWindow::on_ApplyButtonRgb_clicked()
 
 }
 ```
+
+# 2.7 Слот обработки нажатия на кнопку меню отрисовки квадрата on_drawingSquare_clicked()
+
+void MainWindow::on_drawingSquare_clicked();
+
+Проверяет на наличие изображения если его нет вызывается  QMessageBox::critical() и сообщает об ошибке. Далее идет простая обработка кнопок, что бы понять показывать скрытые слои или спрятать.
+
+
+```
+void MainWindow::on_drawingSquare_clicked()
+{
+    if (img->W == 0 || img->H == 0) {
+    QMessageBox::critical(this, "Error", "To draw a square on the image, upload it.");
+    return;
+    }
+    if(!pushButtonDrawSquare){
+         ui->MenuSquare->hide();
+         pushButtonDrawSquare = 1;
+    }else{
+        pushButtonDrawSquare = 0;
+        ui->MenuSquare->show();
+    }
+}
+```
+
+# 2.8 Слот обработки нажатия на кнопку отрисовки квадрата on_Draw_clicked()
+
+
+void MainWindow::on_Draw_clicked();
+
+Проверяет корректность данных, смотрит чтобы не ушли за границы изображения если что-то из этого происходит вызывается  QMessageBox::critical() с соответствующей ошибкой. Далее вызывается функция DrawSquare() из classbmp.
+
+
+```void MainWindow::on_Draw_clicked()
+{
+    if(img->sizeSide ==0||img->widthLine == 0){
+        QMessageBox::critical(this, "Error", "You must enter an integer greater than zero in the line Len or line width.");
+        return;
+    }
+    if(img->x < 0|| img->y < 0|| img->x >= img->W|| img->y >= img->H || img->y  >= img->H - img->sizeSide || img->x >= img->W - img->sizeSide||img->x < img->widthLine - 1 || img->y  <  img->widthLine - 1 || img->x  > img->W - img->widthLine + 1 || img->y  > img->H - img->widthLine + 1 - img->widthLine + 1) {
+        QMessageBox::critical(this, "Draw eror", "Selected area goes beyond the pictures, try again.");
+        return;
+
+    }
+
+
+    img->DrawSquare(img->x,img->y,img->sizeSide,img->widthLine,img->tempColorLine,img->fillSquare, img->tempColorFill);
+    image = img->tempPath;
+    w =  ui->windowOfPic->width();
+    h =  ui->windowOfPic->height();
+    ui->windowOfPic->setPixmap(image.scaled(w,h, Qt::KeepAspectRatio));
+}
+```
