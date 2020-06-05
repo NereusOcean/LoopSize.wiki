@@ -367,168 +367,262 @@ void MainWindow::on_info_file_triggered()
 ***
 
 
-# Функции класса Image
-3.1	Функция загрузки изображения loadImage()
+# Функции класса classbmp
+## 3.1 Функция загрузки изображения loadImage()
 
-int Image::loadImage(const char *file);
+int classBmp::loadImage(const char *file);
 
 Функция принимает указатель на строку, являющуюся путем к файлу, который нужно открыть. Функцией fopen() открывает файл для считывания, а функцией fread() осуществляется считывание структур BITMAPFILEHEADER и BITMAPINFO. Далее под массив rgb выделяется память функцией new RGB*[]. В помощью вложенного цикла for и функции fread() считывается каждый пиксель изображения и помещается в массив rgb. Возвращаемым значением является -1 или -2, в случае возникновения ошибки при считывании или 0, если ошибок не было.
 
-int Image::loadImage(const char *file) { FILE* f = fopen(file, "rb");
-if (!f)
-return -1;
-fread(&bfh, sizeof(bfh), 1, f); fread(&bih, sizeof(bih), 1, f);
-if (bih.height > 10000 || bih.width > 10000) return -2;
-size_t padding = 0;
-if ((bih.width*3) % 4)
-padding = 4 - (bih.width*3) % 4; rgb = new RGB* [bih.height];
-for (int i = 0; i < bih.height; i++){ rgb[i] = new RGB[bih.width + 1];
-}
-fseek(f, long(bfh.bfOffBits), SEEK_SET); for (int i = 0; i < bih.height; i++) {
-int j;
-for (j = 0; j < bih.width; j++){ fread(&rgb[i][j], sizeof(RGB), 1, f);
-}
-if (padding)
-fread(&rgb[i][j], padding, 1, f);
-}
-fclose(f); return 0;
-}
- 
-3.2	Функция сохранения изображения saveImage()
+```
 
-int Image::saveImage(const char* file);
+int classBmp::loadImage(const char *file) {
+    FILE *f = fopen(file, "rb");
+    if (!f){
+        return -2;
+    }
+    fread(&bfh, sizeof(BitmapFileHeader), 1, f);
+    fread(&bih, sizeof(BitmapInfoHeader), 1, f);
+
+    H = bih.height;
+    W = bih.width;
+    printf("%d\n",bfh.pixelArrOffset);
+    if(bfh.pixelArrOffset >= 54 && bfh.pixelArrOffset < 66){
+
+        if (W == 0 || H == 0) {
+
+            return-3;
+        }
+
+        if (H > 10000 || W > 10000){
+            return -4;
+        }
+        size_t padding = 0;
+        if ((W * 3) % 4){
+            padding = 4 - (W * 3) % 4;
+        }
+        arr = new Rgb *[H];
+        for (int i = 0; i < H; i++) {
+            arr[i] = new Rgb[W + 1];
+        }
+        fseek(f, long(bfh.pixelArrOffset), SEEK_SET);
+        for (int i = 0; i < H; i++) {
+            int j;
+            for (j = 0; j < W; j++) {
+                fread(&arr[i][j], sizeof(Rgb), 1, f);
+            }
+            if (padding)
+                fread(&arr[i][j], padding, 1, f);
+        }
+        fclose(f);
+        return 0;
+    }else {
+        H = 0;
+        W = 0;
+        printf("\nunknow format bmp\n");
+        return -1;
+    }
+
+}
+
+``` 
+
+## 3.2	Функция сохранения изображения saveImage()
+
+int classBmp::saveImage(const char *file);
 Функция принимает указатель на строку, являющуюся путем к файлу для сохранения. Функцией fopen() открывает файл для записи, а функцией fwrite() осуществляется запись в файл структур BITMAPFILEHEADER и BITMAPINFO. В	помощью вложенного цикла for и функции fwrite() каждый пиксель изображения из массива rgb записывается в файл. Возвращаемым значением является -1, в случае возникновения ошибки при считывании или 0, если ошибок не было.
 
-int Image::saveImage(const char* file) { FILE* f = fopen(file, "wb");
-if (!f)
-return -1;
-fwrite(&bfh, sizeof(bfh), 1, f); fwrite(&bih, sizeof(bih), 1, f); size_t padding = 0;
-if ((bih.width*3) % 4)
-padding = 4 - (bih.width*3) % 4; fseek(f, long(bfh.bfOffBits), SEEK_SET); for (int i = 0; i < bih.height; i++) {
-int j;
-for (j = 0; j < bih.width; j++){ fwrite(&rgb[i][j], sizeof(RGB), 1, f);
-}
-if (padding)
-fwrite(&rgb[i][j], padding, 1, f);
-}
-fclose(f); return 0;
-}
+```
 
-3.3	Функция получения пиксельной карты getPixmap()
+int classBmp::saveImage(const char *file) {
 
-QPixmap Image::getPixmap();
 
-Создается указатель на экземпляр класса QImage *image и объявляется переменная pixel типа QColor. С помощью вложенного цикла for определяются цветовые компоненты пикселя pixel и функцией setPixel() устанавливаются в переменную *image. Далее функция getPixmap() возвращает пиксельную карту изображения, используя функцию fromImage().
+    FILE *f = fopen(file, "wb");
 
-QPixmap Image::getPixmap(){
- 
-QImage *image = new QImage(bih.biWidth, bih.biHeight, QImage::Format_RGB16); QColor pixel;
-for (int i = bih.biHeight - 1; i >= 0; i--) { for (int j = 0; j < bih.biWidth; j++) { pixel.setRed(rgb[i][j].red); pixel.setGreen(rgb[i][j].green); pixel.setBlue(rgb[i][j].blue);
-image->setPixel(j, bih.biHeight - i - 1, pixel.rgb());
+    fwrite(&bfh, sizeof(bfh), 1, f);
+    fwrite(&bih, sizeof(bih), 1, f);
+    if (W == 0 || H == 0) {
+
+        return-2;
+    }
+    if (!f){
+
+        return -1;
+    }
+    size_t padding = 0;
+    if ((bih.width * 3) % 4){
+        padding = 4 - (bih.width * 3) % 4;
+    }
+    fseek(f, long(bfh.pixelArrOffset), SEEK_SET);
+    for (int i = 0; i < bih.height; i++) {
+        int j;
+        for (j = 0; j < bih.width; j++) {
+            fwrite(&arr[i][j], sizeof(Rgb), 1, f);
+        }
+        if (padding)
+            fwrite(&arr[i][j], padding, 1, f);
+    }
+    fclose(f);
+    return 0;
 }
-}
-return QPixmap::fromImage(*image);
-}
-3.4	Функция rgb-компонента rgb_comp()
+```
 
-int Image::rgb_comp(int comp, int value);
+
+## 3.4 Функция rgb-компонента rgb_comp()
+
+int classBmp::rgb_comp(QString comp, int value);
 
 Функция принимает значение компоненты, которую необходимо изменить, и саму компоненту. Затем устанавливает значение данной компоненты в 0 или 255 для всего изображения.
-int Image::rgb_comp(int comp, int value) { if (comp == R) {
-for (int i = 0; i < bih.height; i++) for (int j = 0; j < bih.width; j++)
-rgb[i][j].red = uchar(value);
-} else if (comp == G) {
-for (int i = 0; i < bih.height; i++) for (int j = 0;  j < bih.width; j++)
-rgb[i][j].green = uchar(value);
-} else if (comp == B) {
-for (int i = 0; i < bih.height; i++) for (int j = 0; j < bih.width; j++)
-rgb[i][j].blue = uchar(value);
-}
 
-return 0;
-}
+```
 
-3.5	Функция отрисовки квадрата с диагоналями drawSquare()
+int classBmp::rgb_comp(QString comp, int value) {
 
-int Image::drawSquare(int x, int y, int len, int thick, QColor color, bool fill, QColor fcolor);
+            if (comp == "Red") {
+                for (int i = 0; i < bih.height; i++)
+                    for (int j = 0; j < bih.width; j++)
+                        arr[i][j].r = value;
+            } else if (comp == "Green") {
+                for (int i = 0; i < bih.height; i++)
+                    for (int j = 0; j < bih.width; j++)
+                        arr[i][j].g = value;
+            } else if (comp == "Blue") {
+                for (int i = 0; i < bih.height; i++)
+                    for (int j = 0; j < bih.width; j++)
+                        arr[i][j].b = value;
+            }
+            saveImage("tempImage.bmp");
+            tempPath = "tempImage.bmp";
 
-Функция принимает координаты левого верхнего угла, толщину линий, цвет, флаг на заливку и цвет заливки. С помощью вложенных циклов for отрисовываются сначала горизонтальные линии, затем вертикальные и диагонали. После проверяется: установлен ли флаг на заливку, если да, то квадрат заливается цветом fcolor.
+        return 0;
+    }
+```
+
+## 3.5 Функция отрисовки квадрата с диагоналями DrawSquare()
+
+int classBmp::DrawSquare(uint32_t x1, uint32_t y1, uint32_t len, uint32_t widthLine1, uint32_t *arrColor, bool fill, uint32_t *fillColor);
+
+Функция принимает координаты левого верхнего угла, толщину линий, цвет, флаг на заливку и цвет заливки. С помощью вложенных циклов for отрисовываются сначала горизонтальные линии, затем вертикальные и диагонали. После проверяется: установлен ли флаг на заливку, если да, то квадрат заливается цветом fillColor.
  
-int Image::drawSquare(int x, int y, int len, int thick, QColor color, bool fill, QColor fcolor) {
+```
 
-if (fill) {
-for (int j = bih.height - y - 2; j >= bih.height - y - len; j--) for (int i = x + 1; i < x + len; i++) {
-rgb[j][i].red = uchar(fcolor.red()); rgb[j][i].green = uchar(fcolor.green()); rgb[j][i].blue = uchar(fcolor.blue());
-}
-}
+int classBmp::DrawSquare(uint32_t x1, uint32_t y1, uint32_t len, uint32_t widthLine1, uint32_t *arrColor, bool fill, uint32_t *fillColor) {
 
-for (int i = x - thick + 1; i <= x + len + thick - 1; i++) for (int j = 0; j < thick; j++) {
-rgb[bih.height - y + j - 1][i].red = uchar(color.red()); rgb[bih.height - y + j - 1][i].green = uchar(color.green()); rgb[bih.height - y + j - 1][i].blue = uchar(color.blue());
+        collorLine[0] = arrColor[0];
+        collorLine[1] = arrColor[1];
+        collorLine[2] = arrColor[2];
 
-rgb[bih.height - y - len - j - 1][i].red = uchar(color.red()); rgb[bih.height - y - len - j - 1][i].green = uchar(color.green()); rgb[bih.height - y - len - j - 1][i].blue = uchar(color.blue());
-}
+        if (fill) {
+                for (int j = H - y1 - 2; j >= H - y1 - len; --j) {
+                    for (int i = x1 + 1; i < x1 + len; ++i) {
+                        arr[j][i].b = fillColor[0];
+                        arr[j][i].g = fillColor[1];
+                        arr[j][i].r = fillColor[2];
+                    }
+                }
+            }
+            for (int i = x1 - widthLine + 1; i <= x1 + len + widthLine - 1; ++i) {
+                for (int j = 0; j < widthLine; ++j) {
+                    arr[H - y1 + j - 1][i].r = arrColor[2];
+                    arr[H - y1 + j - 1][i].g = arrColor[1];
+                    arr[H - y1 + j - 1][i].b = arrColor[0];
 
-for (int i = bih.height - 1 - y + thick - 1; i >= bih.height - 1 - y - len - thick + 1; i--) for (int j = 0; j < thick; j++) {
-rgb[i][x - j].red = uchar(color.red());
-rgb[i][x - j].green = uchar(color.green());
-rgb[i][x - j].blue = uchar(color.blue());
+                    arr[H - y1 - len - j - 1][i].r = arrColor[2];
+                    arr[H - y1 - len - j - 1][i].g =arrColor[1];
+                    arr[H - y1 - len - j - 1][i].b = arrColor[0];
+                }
+            }
 
-rgb[i][x + len + j].red = uchar(color.red()); rgb[i][x + len + j].green = uchar(color.green()); rgb[i][x + len + j].blue = uchar(color.blue());
-}
+            for (int i = H - 1 - y1 + widthLine - 1; i >= H - 1 - y1 - len - widthLine + 1; --i) {
+                for (int j = 0; j < widthLine; ++j) {
+                    arr[i][x1 - j].r = arrColor[2];
+                    arr[i][x1 - j].g = arrColor[1];
+                    arr[i][x1 - j].b = arrColor[0];
 
-for (int i = 0; i < len; i++)
-for (int j = 0; j < thick; j++) {
-rgb[bih.height-y-i-1][x + len - i - j].red = uchar(color.red()); rgb[bih.height-y-i-1][x + len - i - j].green = uchar(color.green()); rgb[bih.height-y-i-1][x + len - i - j].blue = uchar(color.blue());
+                    arr[i][x1 + len + j].r = arrColor[2];
+                    arr[i][x1 + len + j].g = arrColor[1];
+                    arr[i][x1 + len + j].b = arrColor[0];
+                }
+            }
+            for (int i = 0; i < len; i++) {
+                for (int j = 0; j < widthLine; j++) {
+                    arr[H - y1 - i - 1][x1 + len - i - j].r = arrColor[2];
+                    arr[H - y1 - i - 1][x1 + len - i - j].g = arrColor[1];
+                    arr[H - y1 - i - 1][x1 + len - i - j].b = arrColor[0];
 
-rgb[bih.height-y-i-1][x + len - i + j].red = uchar(color.red()); rgb[bih.height-y-i-1][x + len - i + j].green = uchar(color.green()); rgb[bih.height-y-i-1][x + len - i + j].blue = uchar(color.blue());
+                    arr[H - y1 - i - 1][x1 + len - i + j].r = arrColor[2];
+                    arr[H - y1 - i - 1][x1 + len - i + j].g = arrColor[1];
+                    arr[H - y1 - i - 1][x1 + len - i + j].b = arrColor[0];
 
-rgb[bih.height-y-len+i-1][x + len - i - j].red = uchar(color.red()); rgb[bih.height-y-len+i-1][x + len - i - j].green = uchar(color.green()); rgb[bih.height-y-len+i-1][x + len - i - j].blue = uchar(color.blue());
+                    arr[H - y1 - len + i - 1][x1 + len - i - j].r = arrColor[2];
+                    arr[H - y1 - len + i - 1][x1 + len - i - j].g = arrColor[1];
+                    arr[H - y1 - len + i - 1][x1 + len - i - j].b = arrColor[0];
 
-rgb[bih.height-y-len+i-1][x + len - i + j].red = uchar(color.red()); rgb[bih.height-y-len+i-1][x + len - i + j].green = uchar(color.green());
- 
-rgb[bih.height-y-len+i-1][x + len - i + j].blue = uchar(color.blue());
-}
+                    arr[H - y1 - len + i - 1][x1 + len - i + j].r = arrColor[2];
+                    arr[H - y1 - len + i - 1][x1 + len - i + j].g = arrColor[1];
+                    arr[H - y1 - len + i - 1][x1 + len - i + j].b = arrColor[0];
+                }
+            }
 
-return 0;
-}
+            saveImage("tempImage.bmp");
+            tempPath = "tempImage.bmp";
+        return 0;
+    }
+```
 
 
+## 3.6	Функция поворота части изображения rotate()
 
-
-
-3.6	Функция поворота части изображения rotate()
-
-int Image::rotate(int x, int y, int len, bool rotate90, bool rotate180);
+int classBmp::rotate(int x1, int y1, int len, QString rotate);
 
 Функция принимает координаты прямоугольной области и флаги rotate90 и rotate180, которые определяют на какой угол поворачивать части в области.
 
-int Image::rotate(int x, int y, int len, bool rotate90, bool rotate180) { if (rotate90){
-for (int m=0; m<3; m++) for (int i = 0; i<len; i++)
-for (int j = i; j<len-i; j++){
-RGB tmp = rgb[bih.height-y-i][x + j];
-rgb[bih.height-y-i][x + j] = rgb[bih.height-y-j][x + len - i]; rgb[bih.height-y-j][x + len - i] = rgb[bih.height-y-len+i][x + len - j]; rgb[bih.height-y-len+i][x + len - j] = rgb[bih.height-y-len+j][x + i]; rgb[bih.height-y-len+j][x + i] = tmp;
+```
 
-}
-}
-else if (rotate180){
-for (int m=0; m<2; m++) for (int i = 0; i<len; i++)
-for (int j = i; j<len-i; j++){
-RGB tmp = rgb[bih.height-y-i][x + j];
-rgb[bih.height-y-i][x + j] = rgb[bih.height-y-j][x + len - i]; rgb[bih.height-y-j][x + len - i] = rgb[bih.height-y-len+i][x + len - j]; rgb[bih.height-y-len+i][x + len - j] = rgb[bih.height-y-len+j][x + i]; rgb[bih.height-y-len+j][x + i] = tmp;
+int classBmp::rotate(int x1, int y1, int len, QString rotate){
+        if (W == 0 || H == 0) {
 
-}
-}
-else {
-for (int i = 0; i<len; i++)
-for (int j = i; j<len-i; j++){
-RGB tmp = rgb[bih.height-y-i][x + j];
-rgb[bih.height-y-i][x + j] = rgb[bih.height-y-j][x + len - i]; rgb[bih.height-y-j][x + len - i] = rgb[bih.height-y-len+i][x + len - j]; rgb[bih.height-y-len+i][x + len - j] = rgb[bih.height-y-len+j][x + i];
- 
-rgb[bih.height-y-len+j][x + i] = tmp;
+            return-2;
+        }
+        if (x1 < 0|| y1 < 0|| x1 >= W|| y1 >= H || y1  >= H - len || x1 >= W - len){
 
-}
-}
+            return -1;
+        }
+        if (rotate == "90"){
+            for (int m=0; m<3; m++)
+                for (int i = 0; i<len; i++)
+                    for (int j = i; j<len-i; j++){
+                        Rgb tmp = arr[H-y1-i][x1 + j];
+                        arr[H-y1-i][x1 + j] = arr[H-y1-j][x1 + len - i];
+                        arr[H-y1-j][x1 + len - i] = arr[H-y1-len+i][x1 + len - j];
+                        arr[H-y1-len+i][x1 + len - j] = arr[H-y1-len+j][x1 + i];
+                        arr[H-y1-len+j][x1 + i] = tmp;
+                    }
+        }
+        else if (rotate == "180"){
+            for (int m=0; m<2; m++)
+                for (int i = 0; i<len; i++)
+                    for (int j = i; j<len-i; j++){
+                        Rgb tmp = arr[H-y1-i][x1 + j];
+                        arr[H-y1-i][x1 + j] = arr[H-y1-j][x1 + len - i];
+                        arr[H-y1-j][x1 + len - i] = arr[H-y1-len+i][x1 + len - j];
+                        arr[H-y1-len+i][x1 + len - j] = arr[H-y1-len+j][x1 + i];
+                        arr[H-y1-len+j][x1 + i] = tmp;
+                    }
+        }
+        else if(rotate == "270"){
+            for (int i = 0; i<len; i++)
+                for (int j = i; j<len-i; j++){
+                    Rgb tmp = arr[H-y1-i][x1 + j];
+                    arr[H-y1-i][x1 + j] = arr[H-y1-j][x1 + len - i];
+                    arr[H-y1-j][x1 + len - i] = arr[H-y1-len+i][x1 + len - j];
+                    arr[H-y1-len+i][x1 + len - j] = arr[H-y1-len+j][x1 + i];
+                    arr[H-y1-len+j][x1 + i] = tmp;
+                }
+        }
+        saveImage("tempImage.bmp");
+        tempPath = "tempImage.bmp";
 
-return 0;
-}
-
+        return 0;
+    }
+```
