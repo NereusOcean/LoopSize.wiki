@@ -189,3 +189,33 @@ void MainWindow::on_actionSave_file_triggered()
 
 ```
 
+
+# 2.4Слот обработки нажатие на кнопку rgb-фильтра on_ApplyButtonRgb_clicke
+
+
+void MainWindow::on_ApplyButtonRgb_clicked()
+
+
+В слоте определяются введенные данные пользователем, проверяют их на корректность и вызывает функцию rgb_comp() класса classbmp.
+
+
+```
+void MainWindow::on_ApplyButtonRgb_clicked()
+{
+    QString check = ui->comboBox->currentText();
+     QString cmp = ui->comp->text();
+
+    if(!isInteger(cmp)){
+        QMessageBox::critical(this, "Error", "You must enter an integer between 0 and 255.");
+        return;
+    }
+
+    if(check == "") return;
+        img->rgb_comp(check,cmp.toInt());
+        image = img->tempPath;
+        w =  ui->windowOfPic->width();
+        h =  ui->windowOfPic->height();
+        ui->windowOfPic->setPixmap(image.scaled(w,h, Qt::KeepAspectRatio));
+
+}
+```
