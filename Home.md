@@ -249,7 +249,7 @@ void MainWindow::on_drawingSquare_clicked()
 
 void MainWindow::on_Draw_clicked();
 
-Проверяет корректность данных, смотрит чтобы не ушли за границы изображения если что-то из этого происходит вызывается  QMessageBox::critical() с соответствующей ошибкой. Далее вызывается функция DrawSquare() из classbmp.
+Проверяет корректность данных, смотрит чтобы не ушли за границы изображения если что-то из этого происходит вызывается  QMessageBox::critical() с соответствующей ошибкой. Далее вызывается функция DrawSquare() из classbmp. Новое изображение загружается на сцену.
 
 
 ```void MainWindow::on_Draw_clicked()
@@ -270,5 +270,43 @@ void MainWindow::on_Draw_clicked();
     w =  ui->windowOfPic->width();
     h =  ui->windowOfPic->height();
     ui->windowOfPic->setPixmap(image.scaled(w,h, Qt::KeepAspectRatio));
+}
+```
+# 2.8 Слот обработки нажатия на кнопку поворота части изображения on_pushButton_clicked()
+
+void MainWindow::on_pushButton_clicked();
+
+Загружаем введенные пользователем данные, проверка на отсутствия изображения, на не правильно введенные данные, на данные которые выходят из размера изображения используется QMessageBox::critical(); и выводим соответствующую ошибку. Далее вызов функции rotate(), поворот, загрузка на сцену.
+
+```
+void MainWindow::on_pushButton_clicked()
+{
+    QString check = ui->SelectGrad->currentText();
+     QString X = ui->RotateX->text();
+     QString Y = ui->RotateY->text();
+     QString Len = ui->RotateLen->text();
+     if(isInteger(X)&&isInteger(Y)&&isInteger(Len)){
+         if(X.toInt() == 0||Y.toInt() == 0||Len.toInt() == 0){
+             QMessageBox::critical(this, "Error", "You must enter an integer greater than 0");
+             return;
+         }
+         if(Len.toInt() ==0){
+             QMessageBox::critical(this, "Error", "You must enter an integer greater than zero in the line Len.");
+             return;
+         }
+         if(X.toInt() < 0|| Y.toInt() < 0|| X.toInt() >= img->W|| Y.toInt() >= img->H || Y.toInt()  >= img->H - Len.toInt() || X.toInt() >= img->W - Len.toInt()) {
+             QMessageBox::critical(this, "Draw error", "Selected area goes beyond the pictures, try again.");
+             return;
+
+         }
+         img->rotate(X.toInt(),Y.toInt(),Len.toInt(),check);
+         image = img->tempPath;
+         w =  ui->windowOfPic->width();
+         h =  ui->windowOfPic->height();
+         ui->windowOfPic->setPixmap(image.scaled(w,h, Qt::KeepAspectRatio));
+     }else{
+         QMessageBox::critical(this, "Error", "You must enter an integer.");
+         return;
+     }
 }
 ```
