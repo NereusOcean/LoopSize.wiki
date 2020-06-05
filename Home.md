@@ -657,3 +657,920 @@ int classBmp::rotate(int x1, int y1, int len, QString rotate){
 **Сохранение файла:**
 
 ![](https://sun1-94.userapi.com/NRaPMbf5x1Q5uV9Hd7P0QgXR1CQEfSsWXtn5kA/0yGd-yywynE.jpg)
+
+
+
+# Список использованных источников
+
+2. https://ru.wikipedia.org/wiki/BMP
+3. http://math.ivanovo.ac.ru/dalgebra/Khashin/gr/bmp/bmp.html
+4. https://prog-cpp.ru/
+5. https://doc.qt.io/
+
+# Исходный код программы
+     **about.h**
+
+```
+
+#ifndef ABOUT_H
+#define ABOUT_H
+
+#include <QDialog>
+
+namespace Ui {
+class About;
+}
+
+class About : public QDialog
+{
+    Q_OBJECT
+
+public:
+    explicit About(QWidget *parent = 0);
+    ~About();
+
+private:
+    Ui::About *ui;
+};
+
+#endif // ABOUT_H
+
+```
+**classbmp.h**
+
+```
+
+#ifndef CLASSBMP_H
+#define CLASSBMP_H
+#include <stdio.h>
+#include <iostream>
+#include <cstdlib>
+#include <cmath>
+#include <QColor>
+#include <QDebug>
+
+using namespace std;
+
+typedef unsigned short uint16_t;
+typedef unsigned int uint32_t;
+
+class classBmp{
+    enum EBMP
+    {
+        IE_BMP_v1 = 40,
+        IE_BMP_v2 = 52,
+        IE_BMP_v3 = 56,
+        IE_BMP_v4 = 108,
+        IE_BMP_v5 = 124
+    };
+#pragma pack(push,1)
+
+typedef struct {
+    uint16_t signature;
+    uint32_t filesize;
+    uint16_t reserved1;
+    uint16_t reserved2;
+    uint32_t pixelArrOffset;
+}BitmapFileHeader;
+
+typedef struct
+{
+    uint32_t headerSize;
+    uint32_t width;
+    uint32_t height;
+    uint16_t planes;
+    uint16_t bitsPerPixel;
+    uint32_t compression;
+    uint32_t imageSize;
+    uint32_t xPixelsPerMeter;
+    uint32_t yPixelsPerMeter;
+    uint32_t colorsInColorTable;
+    uint32_t importantColorCount;
+} BitmapInfoHeader;
+
+typedef struct
+{
+    unsigned char b;
+    unsigned char g;
+    unsigned char r;
+} Rgb;
+
+#pragma pack (pop)
+public:
+    int x;
+    int y;
+    uint32_t sizeSide;
+    uint32_t widthLine;
+    uint32_t collorLine[3];
+    bool fillSquare;
+    uint32_t fillColor[3];
+    BitmapFileHeader bfh;
+    BitmapInfoHeader bih;
+    int H;
+    int W;
+    uint32_t tempColorLine[3];
+    uint32_t tempColorFill[3];
+    Rgb **arr;
+    QString fileSaved;
+    QString tempPath;
+    char R,G,B;
+
+
+
+    int saveImage(const char *file);
+    int loadImage(const char *file);
+    int DrawSquare(uint32_t x1, uint32_t y1, uint32_t len, uint32_t widthLine1, uint32_t *arrColor, bool fill, uint32_t *fillColor);
+    int rgb_comp(QString comp, int value);
+    int rotate(int x1, int y1, int len, QString rotate);
+};
+
+#endif // CLASSBMP_H
+
+```
+
+**infopic.h**
+
+```
+
+#ifndef INFOPIC_H
+#define INFOPIC_H
+
+#include <QDockWidget>
+#include "classbmp.h"
+
+namespace Ui {
+class infoPic;
+}
+
+class infoPic : public QDockWidget
+{
+    Q_OBJECT
+
+public:
+    explicit infoPic(QWidget *parent = 0);
+    struct Information {
+    QString name;
+    QString path;
+    int version;
+    long size;
+    int width;
+    int height;
+    bool isReadable;
+    bool isWriteable;
+    }info;
+    void setInfo();
+
+    ~infoPic();
+
+private:
+    Ui::infoPic *ui;
+};
+
+#endif // INFOPIC_H
+```
+
+**mainwindow.h**
+
+```
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include <QMainWindow>
+#include "classbmp.h"
+#include "infopic.h"
+#include "about.h"
+#include <QPixmap>
+
+
+
+namespace Ui {
+class MainWindow;
+}
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+
+public:
+    classBmp *img;
+    classBmp *img2;
+    infoPic *info;
+    About windowAbout;
+    QPixmap pic;
+    bool pushButtonDrawSquare;
+    bool pushButtonRgbComp;
+    bool pushButtonRotate;
+    QPixmap image;
+    int w ;
+    int h;
+   // RGBTemp *collor;
+    explicit MainWindow(QWidget *parent = 0);
+    ~MainWindow();
+
+private slots:
+    void on_actionOpen_file_triggered();
+
+    void on_info_file_triggered();
+
+    void on_actionAbout_triggered();
+
+    void on_actionSave_file_triggered();
+
+    void on_CollorDialog_clicked();
+
+    void on_colorFill_clicked();
+
+
+    void on_drawingSquare_clicked();
+
+
+    void on_CordMouseX_editingFinished();
+
+    void on_CordMouseY_editingFinished();
+
+    void on_sizeSide_editingFinished();
+
+    void on_WidthLine_editingFinished();
+
+    void on_IsFill_stateChanged(int arg1);
+
+    void on_Draw_clicked();
+
+    void on_ApplyButtonRgb_clicked();
+
+    void on_changeRgbComponent_clicked();
+
+    void on_pushButton_clicked();
+    bool isInteger(QString str);
+
+    void on_rotateImageButton_clicked();
+
+
+private:
+    Ui::MainWindow *ui;
+};
+
+#endif // MAINWINDOW_H
+
+```
+
+**about.cpp**
+
+```
+#include "about.h"
+#include "ui_about.h"
+
+About::About(QWidget *parent) :
+    QDialog(parent),
+    ui(new Ui::About)
+{
+    ui->setupUi(this);
+}
+
+About::~About()
+{
+    delete ui;
+}
+
+```
+
+**classbmp.cpp**
+
+```
+#include "classbmp.h"
+
+
+int classBmp::loadImage(const char *file) {
+    FILE *f = fopen(file, "rb");
+    if (!f){
+        return -2;
+    }
+    fread(&bfh, sizeof(BitmapFileHeader), 1, f);
+    fread(&bih, sizeof(BitmapInfoHeader), 1, f);
+
+    H = bih.height;
+    W = bih.width;
+    printf("%d\n",bfh.pixelArrOffset);
+    if(bfh.pixelArrOffset >= 54 && bfh.pixelArrOffset < 66){
+
+        if (W == 0 || H == 0) {
+
+            return-3;
+        }
+
+        if (H > 10000 || W > 10000){
+            return -4;
+        }
+        size_t padding = 0;
+        if ((W * 3) % 4){
+            padding = 4 - (W * 3) % 4;
+        }
+        arr = new Rgb *[H];
+        for (int i = 0; i < H; i++) {
+            arr[i] = new Rgb[W + 1];
+        }
+        fseek(f, long(bfh.pixelArrOffset), SEEK_SET);
+        for (int i = 0; i < H; i++) {
+            int j;
+            for (j = 0; j < W; j++) {
+                fread(&arr[i][j], sizeof(Rgb), 1, f);
+            }
+            if (padding)
+                fread(&arr[i][j], padding, 1, f);
+        }
+        fclose(f);
+        return 0;
+    }else {
+        H = 0;
+        W = 0;
+        printf("\nunknow format bmp\n");
+        return -1;
+    }
+
+}
+
+int classBmp::saveImage(const char *file) {
+
+
+    FILE *f = fopen(file, "wb");
+
+    fwrite(&bfh, sizeof(bfh), 1, f);
+    fwrite(&bih, sizeof(bih), 1, f);
+    if (W == 0 || H == 0) {
+
+        return-2;
+    }
+    if (!f){
+
+        return -1;
+    }
+    size_t padding = 0;
+    if ((bih.width * 3) % 4){
+        padding = 4 - (bih.width * 3) % 4;
+    }
+    fseek(f, long(bfh.pixelArrOffset), SEEK_SET);
+    for (int i = 0; i < bih.height; i++) {
+        int j;
+        for (j = 0; j < bih.width; j++) {
+            fwrite(&arr[i][j], sizeof(Rgb), 1, f);
+        }
+        if (padding)
+            fwrite(&arr[i][j], padding, 1, f);
+    }
+    fclose(f);
+    return 0;
+}
+int classBmp::DrawSquare(uint32_t x1, uint32_t y1, uint32_t len, uint32_t widthLine1, uint32_t *arrColor, bool fill, uint32_t *fillColor) {
+
+        collorLine[0] = arrColor[0];
+        collorLine[1] = arrColor[1];
+        collorLine[2] = arrColor[2];
+
+        if (fill) {
+                for (int j = H - y1 - 2; j >= H - y1 - len; --j) {
+                    for (int i = x1 + 1; i < x1 + len; ++i) {
+                        arr[j][i].b = fillColor[0];
+                        arr[j][i].g = fillColor[1];
+                        arr[j][i].r = fillColor[2];
+                    }
+                }
+            }
+            for (int i = x1 - widthLine + 1; i <= x1 + len + widthLine - 1; ++i) {
+                for (int j = 0; j < widthLine; ++j) {
+                    arr[H - y1 + j - 1][i].r = arrColor[2];
+                    arr[H - y1 + j - 1][i].g = arrColor[1];
+                    arr[H - y1 + j - 1][i].b = arrColor[0];
+
+                    arr[H - y1 - len - j - 1][i].r = arrColor[2];
+                    arr[H - y1 - len - j - 1][i].g =arrColor[1];
+                    arr[H - y1 - len - j - 1][i].b = arrColor[0];
+                }
+            }
+
+            for (int i = H - 1 - y1 + widthLine - 1; i >= H - 1 - y1 - len - widthLine + 1; --i) {
+                for (int j = 0; j < widthLine; ++j) {
+                    arr[i][x1 - j].r = arrColor[2];
+                    arr[i][x1 - j].g = arrColor[1];
+                    arr[i][x1 - j].b = arrColor[0];
+
+                    arr[i][x1 + len + j].r = arrColor[2];
+                    arr[i][x1 + len + j].g = arrColor[1];
+                    arr[i][x1 + len + j].b = arrColor[0];
+                }
+            }
+            for (int i = 0; i < len; i++) {
+                for (int j = 0; j < widthLine; j++) {
+                    arr[H - y1 - i - 1][x1 + len - i - j].r = arrColor[2];
+                    arr[H - y1 - i - 1][x1 + len - i - j].g = arrColor[1];
+                    arr[H - y1 - i - 1][x1 + len - i - j].b = arrColor[0];
+
+                    arr[H - y1 - i - 1][x1 + len - i + j].r = arrColor[2];
+                    arr[H - y1 - i - 1][x1 + len - i + j].g = arrColor[1];
+                    arr[H - y1 - i - 1][x1 + len - i + j].b = arrColor[0];
+
+                    arr[H - y1 - len + i - 1][x1 + len - i - j].r = arrColor[2];
+                    arr[H - y1 - len + i - 1][x1 + len - i - j].g = arrColor[1];
+                    arr[H - y1 - len + i - 1][x1 + len - i - j].b = arrColor[0];
+
+                    arr[H - y1 - len + i - 1][x1 + len - i + j].r = arrColor[2];
+                    arr[H - y1 - len + i - 1][x1 + len - i + j].g = arrColor[1];
+                    arr[H - y1 - len + i - 1][x1 + len - i + j].b = arrColor[0];
+                }
+            }
+
+            saveImage("tempImage.bmp");
+            tempPath = "tempImage.bmp";
+        return 0;
+    }
+int classBmp::rgb_comp(QString comp, int value) {
+
+            if (comp == "Red") {
+                for (int i = 0; i < bih.height; i++)
+                    for (int j = 0; j < bih.width; j++)
+                        arr[i][j].r = value;
+            } else if (comp == "Green") {
+                for (int i = 0; i < bih.height; i++)
+                    for (int j = 0; j < bih.width; j++)
+                        arr[i][j].g = value;
+            } else if (comp == "Blue") {
+                for (int i = 0; i < bih.height; i++)
+                    for (int j = 0; j < bih.width; j++)
+                        arr[i][j].b = value;
+            }
+            saveImage("tempImage.bmp");
+            tempPath = "tempImage.bmp";
+
+        return 0;
+    }
+
+int classBmp::rotate(int x1, int y1, int len, QString rotate){
+        if (W == 0 || H == 0) {
+
+            return-2;
+        }
+        if (x1 < 0|| y1 < 0|| x1 >= W|| y1 >= H || y1  >= H - len || x1 >= W - len){
+
+            return -1;
+        }
+        if (rotate == "90"){
+            for (int m=0; m<3; m++)
+                for (int i = 0; i<len; i++)
+                    for (int j = i; j<len-i; j++){
+                        Rgb tmp = arr[H-y1-i][x1 + j];
+                        arr[H-y1-i][x1 + j] = arr[H-y1-j][x1 + len - i];
+                        arr[H-y1-j][x1 + len - i] = arr[H-y1-len+i][x1 + len - j];
+                        arr[H-y1-len+i][x1 + len - j] = arr[H-y1-len+j][x1 + i];
+                        arr[H-y1-len+j][x1 + i] = tmp;
+                    }
+        }
+        else if (rotate == "180"){
+            for (int m=0; m<2; m++)
+                for (int i = 0; i<len; i++)
+                    for (int j = i; j<len-i; j++){
+                        Rgb tmp = arr[H-y1-i][x1 + j];
+                        arr[H-y1-i][x1 + j] = arr[H-y1-j][x1 + len - i];
+                        arr[H-y1-j][x1 + len - i] = arr[H-y1-len+i][x1 + len - j];
+                        arr[H-y1-len+i][x1 + len - j] = arr[H-y1-len+j][x1 + i];
+                        arr[H-y1-len+j][x1 + i] = tmp;
+                    }
+        }
+        else if(rotate == "270"){
+            for (int i = 0; i<len; i++)
+                for (int j = i; j<len-i; j++){
+                    Rgb tmp = arr[H-y1-i][x1 + j];
+                    arr[H-y1-i][x1 + j] = arr[H-y1-j][x1 + len - i];
+                    arr[H-y1-j][x1 + len - i] = arr[H-y1-len+i][x1 + len - j];
+                    arr[H-y1-len+i][x1 + len - j] = arr[H-y1-len+j][x1 + i];
+                    arr[H-y1-len+j][x1 + i] = tmp;
+                }
+        }
+        saveImage("tempImage.bmp");
+        tempPath = "tempImage.bmp";
+
+        return 0;
+    }
+
+```
+
+**infopic.cpp**
+
+```
+#include "infopic.h"
+#include "ui_infopic.h"
+
+infoPic::infoPic(QWidget *parent) :
+    QDockWidget(parent),
+    ui(new Ui::infoPic)
+{
+    ui->setupUi(this);
+}
+
+infoPic::~infoPic()
+{
+    delete ui;
+}
+void infoPic::setInfo() {
+ui->name_->setText(info.name);
+ui->path_->setText(info.path);
+
+ui->size_->setText(QString::number(info.size) + " byte");
+ui->Screen_resolution->setText(QString::number(info.width) + "X" + QString::number(info.height));
+
+ui->readable_->setText(info.isReadable ? "Есть" : "Нет");
+ui->writable_->setText(info.isWriteable ? "Есть" : "Нет");
+}
+
+```
+
+**main.cpp**
+
+```
+
+#include "mainwindow.h"
+#include <QApplication>
+
+int main(int argc, char *argv[])
+{
+    QApplication a(argc, argv);
+    MainWindow w;
+    w.show();
+    return a.exec();
+}
+
+```
+
+**mainwindow.cpp**
+
+```
+#include "mainwindow.h"
+#include "ui_mainwindow.h"
+#include <QFileDialog>
+#include <QString>
+#include <QMessageBox>
+#include <QColorDialog>
+#include <QColor>
+#include <qdebug.h>
+
+MainWindow::MainWindow(QWidget *parent) :
+    QMainWindow(parent),
+    ui(new Ui::MainWindow)
+{
+    ui->setupUi(this);
+    img = new classBmp();
+    info = new infoPic();
+    pushButtonDrawSquare = 1;
+    pushButtonRgbComp = 1;
+    pushButtonRotate = 1;
+    ui->MenuSquare->hide();
+    ui->RgbCompBox->hide();
+    ui->RotateMenu->hide();
+
+
+
+
+
+}
+
+MainWindow::~MainWindow()
+{
+    delete ui;
+    remove("C:\\Users\\niki_\\Desktop\\Proga 2sem\\lab\\Jerusalimov_Nikita_lb2\\untitled8\\tempImage.bmp");
+    free(info);
+    for (int i = 0; i < img->H; i++) {
+        free(img->arr[i]);
+    }
+    free(img->arr);
+    free(img);
+}
+bool MainWindow::isInteger(QString str){
+    int count = 0;
+    for (int i =0;i<str.size();i++)
+    {
+         if(str[i].isDigit()){
+             ++count;
+         }
+    }
+    if(str.size() == count){
+        return true;
+    }
+    return false;
+}
+void MainWindow::on_actionOpen_file_triggered()
+{
+    QString filePath = QFileDialog::getOpenFileName(nullptr, "Choise picture bmp", "/home", "*.bmp");
+    img->fileSaved = filePath;
+
+    switch(img->loadImage(filePath.toLocal8Bit().constData())){
+        case -1:
+        QMessageBox::critical(this, "Error version", "This version of bmp image is not supported.");
+        img->H = 0;
+        img->W = 0;
+        return;
+    case -2:
+        QMessageBox::critical(this, "Error path", "Wrong path, can't find file.");
+        img->H = 0;
+        img->W = 0;
+        return;
+    case -3:
+        QMessageBox::critical(this, "Error picture", "Blank picture.");
+        img->H = 0;
+        img->W = 0;
+        return;
+    case -4:
+        QMessageBox::critical(this, "Error size", "File size must not exceed 10000x10000 pixels");
+        img->H = 0;
+        img->W = 0;
+        return;
+    default:
+        info->info.name = QFileInfo(filePath).baseName();
+        info->info.path = QFileInfo(filePath).path() + "/" + info->info.name +".bmp";
+        break;
+    }
+    info->info.size = img->bfh.filesize;
+    info->info.width = img->bih.width;
+    info->info.height = img->bih.height;
+    info->info.isReadable = QFileInfo(filePath).isReadable();
+    info->info.isWriteable = QFileInfo(filePath).isWritable();
+    image = filePath;
+    w =  ui->windowOfPic->width();
+    h =  ui->windowOfPic->height();
+    ui->windowOfPic->setPixmap(image.scaled(w,h, Qt::KeepAspectRatio));
+
+}
+
+void MainWindow::on_info_file_triggered()
+{
+    if (img->W == 0 || img->H == 0) {
+    QMessageBox::critical(this, "Error", "To view information about an image, upload it.");
+    return;
+    }
+
+
+    info->setInfo();
+    info->show();
+
+}
+
+
+void MainWindow::on_actionAbout_triggered()
+{
+     windowAbout.show();
+}
+
+void MainWindow::on_actionSave_file_triggered()
+{
+    if (img->W == 0 || img->H == 0) {
+    QMessageBox::critical(this, "Error", "To save image, upload it.");
+    return;
+    }
+
+    QString filePath = QFileDialog::getSaveFileName(nullptr, "Choise picture bmp", "/home", "*.bmp");
+
+    switch(img->saveImage(filePath.toLocal8Bit().constData())){
+        case -1:
+        QMessageBox::critical(this, "Error", "Unable to save blank image");
+        return;
+    case -2:
+        QMessageBox::critical(this, "Error path", "The save path was entered incorrectly, try again.");
+        return;
+    default:
+        info->info.name = QFileInfo(filePath).baseName();
+        info->info.path = QFileInfo(filePath).path() + "/" + info->info.name +".bmp";
+        break;
+    }
+
+}
+
+
+void MainWindow::on_CollorDialog_clicked()
+{
+    QColor color = QColorDialog::getColor(Qt::black, this,"Choose color");
+    if(color.isValid()){
+        img->tempColorLine[0] = color.blue();
+        img->tempColorLine[1] = color.green();
+        img->tempColorLine[2] = color.red();
+    }
+}
+
+void MainWindow::on_colorFill_clicked()
+{
+
+    QColor color = QColorDialog::getColor(Qt::black, this,"Choose color");
+    if(color.isValid()){
+        img->tempColorFill[0] = color.blue();
+        img->tempColorFill[1] = color.green();
+        img->tempColorFill[2] = color.red();
+    }
+}
+
+
+
+
+void MainWindow::on_drawingSquare_clicked()
+{
+    if (img->W == 0 || img->H == 0) {
+    QMessageBox::critical(this, "Error", "To draw a square on the image, upload it.");
+    return;
+    }
+    if(!pushButtonDrawSquare){
+         ui->MenuSquare->hide();
+         pushButtonDrawSquare = 1;
+    }else{
+        pushButtonDrawSquare = 0;
+        ui->MenuSquare->show();
+    }
+}
+
+void MainWindow::on_CordMouseX_editingFinished()
+{
+    QString cordx = ui->CordMouseX->text();
+
+    if(isInteger(cordx)){
+        if(img->W > cordx.toInt()){
+            img->x = cordx.toInt();
+
+        }else {
+            QMessageBox::critical(this, "Error", "Selected area goes beyond the pictures, try again.");
+            return;
+        }
+    }else {
+        QMessageBox::critical(this, "Error", "You must enter an integer.\n In field X.");
+        return;
+    }
+}
+
+void MainWindow::on_CordMouseY_editingFinished()
+{
+    QString cordy = ui->CordMouseY->text();
+
+    if(isInteger(cordy)){
+        if(img->H > cordy.toInt()){
+            img->y = cordy.toInt();
+
+        }else {
+            QMessageBox::critical(this, "Error", "Selected area goes beyond the pictures, try again.");
+            return;
+        }
+
+    }else {
+        QMessageBox::critical(this, "Error", "You must enter an integer.\n In field Y.");
+        return;
+    }
+}
+
+void MainWindow::on_sizeSide_editingFinished()
+{
+    QString lenSide = ui->sizeSide->text();
+
+    if(isInteger(lenSide)){
+        if(lenSide.toInt() == 0){
+            QMessageBox::critical(this, "Error", "Len side cannot be zero");
+            return;
+        }
+            img->sizeSide = lenSide.toInt();
+
+    }else {
+        QMessageBox::critical(this, "Error", "You must enter an integer.\n In field Len side.");
+        return;
+    }
+}
+
+void MainWindow::on_WidthLine_editingFinished()
+{
+    QString widthLine = ui->WidthLine->text();
+
+    if(isInteger(widthLine)){
+        if(widthLine.toInt() == 0){
+            QMessageBox::critical(this, "Error", "Line width cannot be zero");
+            return;
+        }
+            img->widthLine = widthLine.toInt();
+
+    }else {
+        QMessageBox::critical(this, "Error", "You must enter an integer.\n In field Width line.");
+        return;
+    }
+}
+
+void MainWindow::on_IsFill_stateChanged(int arg1)
+{
+    if(ui->IsFill->isChecked()){
+        img->fillSquare = 1;
+        qDebug() << img->fillSquare;
+    }else img->fillSquare = 0;
+}
+
+void MainWindow::on_Draw_clicked()
+{
+    if(img->sizeSide ==0||img->widthLine == 0){
+        QMessageBox::critical(this, "Error", "You must enter an integer greater than zero in the line Len or line width.");
+        return;
+    }
+    if(img->x < 0|| img->y < 0|| img->x >= img->W|| img->y >= img->H || img->y  >= img->H - img->sizeSide || img->x >= img->W - img->sizeSide||img->x < img->widthLine - 1 || img->y  <  img->widthLine - 1 || img->x  > img->W - img->widthLine + 1 || img->y  > img->H - img->widthLine + 1 - img->widthLine + 1) {
+        QMessageBox::critical(this, "Draw eror", "Selected area goes beyond the pictures, try again.");
+        return;
+
+    }
+
+
+    img->DrawSquare(img->x,img->y,img->sizeSide,img->widthLine,img->tempColorLine,img->fillSquare, img->tempColorFill);
+    image = img->tempPath;
+    w =  ui->windowOfPic->width();
+    h =  ui->windowOfPic->height();
+    ui->windowOfPic->setPixmap(image.scaled(w,h, Qt::KeepAspectRatio));
+}
+
+
+
+
+
+void MainWindow::on_ApplyButtonRgb_clicked()
+{
+    QString check = ui->comboBox->currentText();
+     QString cmp = ui->comp->text();
+
+    if(!isInteger(cmp)){
+        QMessageBox::critical(this, "Error", "You must enter an integer between 0 and 255.");
+        return;
+    }
+
+    if(check == "") return;
+        img->rgb_comp(check,cmp.toInt());
+        image = img->tempPath;
+        w =  ui->windowOfPic->width();
+        h =  ui->windowOfPic->height();
+        ui->windowOfPic->setPixmap(image.scaled(w,h, Qt::KeepAspectRatio));
+
+}
+
+
+
+void MainWindow::on_changeRgbComponent_clicked()
+{
+    if (img->W == 0 || img->H == 0) {
+    QMessageBox::critical(this, "Error", "To change the rgb component in the image, upload image.");
+    return;
+    }
+    if(!pushButtonRgbComp){
+         ui->RgbCompBox->hide();
+         pushButtonRgbComp = 1;
+    }else{
+        pushButtonRgbComp = 0;
+        ui->RgbCompBox->show();
+    }
+}
+
+
+
+
+
+void MainWindow::on_pushButton_clicked()
+{
+    QString check = ui->SelectGrad->currentText();
+     QString X = ui->RotateX->text();
+     QString Y = ui->RotateY->text();
+     QString Len = ui->RotateLen->text();
+     if(isInteger(X)&&isInteger(Y)&&isInteger(Len)){
+         if(X.toInt() == 0||Y.toInt() == 0||Len.toInt() == 0){
+             QMessageBox::critical(this, "Error", "You must enter an integer greater than 0");
+             return;
+         }
+         if(Len.toInt() ==0){
+             QMessageBox::critical(this, "Error", "You must enter an integer greater than zero in the line Len.");
+             return;
+         }
+         if(X.toInt() < 0|| Y.toInt() < 0|| X.toInt() >= img->W|| Y.toInt() >= img->H || Y.toInt()  >= img->H - Len.toInt() || X.toInt() >= img->W - Len.toInt()) {
+             QMessageBox::critical(this, "Draw error", "Selected area goes beyond the pictures, try again.");
+             return;
+
+         }
+         img->rotate(X.toInt(),Y.toInt(),Len.toInt(),check);
+         image = img->tempPath;
+         w =  ui->windowOfPic->width();
+         h =  ui->windowOfPic->height();
+         ui->windowOfPic->setPixmap(image.scaled(w,h, Qt::KeepAspectRatio));
+     }else{
+         QMessageBox::critical(this, "Error", "You must enter an integer.");
+         return;
+     }
+}
+
+void MainWindow::on_rotateImageButton_clicked()
+{
+    if (img->W == 0 || img->H == 0) {
+    QMessageBox::critical(this, "Error", "To rotate the image, upload image.");
+    return;
+    }
+
+
+    if(!pushButtonRotate){
+         ui->RotateMenu->hide();
+         pushButtonRotate = 1;
+    }else{
+        pushButtonRotate = 0;
+        ui->RotateMenu->show();
+    }
+}
+
+
+```
