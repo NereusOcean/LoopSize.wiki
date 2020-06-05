@@ -310,3 +310,31 @@ void MainWindow::on_pushButton_clicked()
      }
 }
 ```
+
+# 2.9 Слот обработки нажатия на кнопку меню поворота части изображения on_rotateImageButton_clicked()
+
+
+void MainWindow::on_rotateImageButton_clicked();
+
+
+Проверяет на наличие изображения если его нет вызывается  QMessageBox::critical() и сообщает об ошибке. Далее идет простая обработка кнопок, что бы понять показывать скрытые слои или спрятать.
+
+
+```
+void MainWindow::on_rotateImageButton_clicked()
+{
+    if (img->W == 0 || img->H == 0) {
+    QMessageBox::critical(this, "Error", "To rotate the image, upload image.");
+    return;
+    }
+
+
+    if(!pushButtonRotate){
+         ui->RotateMenu->hide();
+         pushButtonRotate = 1;
+    }else{
+        pushButtonRotate = 0;
+        ui->RotateMenu->show();
+    }
+}
+```
