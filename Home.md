@@ -631,3 +631,7 @@ int classBmp::rotate(int x1, int y1, int len, QString rotate){
 **Запуск программы:**
 
 ![](https://sun1-91.userapi.com/VeYCkHI0ohPaapqAxSIxUndQmPDMrzBNFYF2Lw/Hrpmc48RAqs.jpg)
+
+**Загрузка изображения:**
+
+![](https://sun1-18.userapi.com/pCCPUTH9VSlfEs_kwOssnAvzPqvupgPjN7hO6Q/hHf2n-VI_98.jpg)
