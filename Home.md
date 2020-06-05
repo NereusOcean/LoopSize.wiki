@@ -69,3 +69,27 @@ QApplication a(argc, argv); MainWindow w;
 w.show(); return a.exec();
 }
 ```
+
+# 2.1 Конструктор класса MainWindow()
+
+
+MainWindow::MainWindow(QWidget *parent);
+
+В конструкторе класса MainWindow инициализируются указатели на экземпляры классов classBmp, infoPic. Также так же задаются начальные настройки нужных компонент.
+
+```
+MainWindow::MainWindow(QWidget *parent) :
+    QMainWindow(parent),
+    ui(new Ui::MainWindow)
+{
+    ui->setupUi(this);
+    img = new classBmp();
+    info = new infoPic();
+    pushButtonDrawSquare = 1;
+    pushButtonRgbComp = 1;
+    pushButtonRotate = 1;
+    ui->MenuSquare->hide();
+    ui->RgbCompBox->hide();
+    ui->RotateMenu->hide();
+}
+```
