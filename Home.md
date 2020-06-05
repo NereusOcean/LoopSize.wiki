@@ -338,3 +338,27 @@ void MainWindow::on_rotateImageButton_clicked()
     }
 }
 ```
+
+
+# 2.9	Слот обработки вывода информации on_info_triggered()
+
+
+void MainWindow::on_info_triggered()
+
+
+Если на момент нажатия на кнопку изображение не было загружено, то выполняется функция QMessageBox::critical(), которая выводит пользователю сообщение об ошибке.После этого вызывается функция setInfo класса Info.
+
+```
+void MainWindow::on_info_file_triggered()
+{
+    if (img->W == 0 || img->H == 0) {
+    QMessageBox::critical(this, "Error", "To view information about an image, upload it.");
+    return;
+    }
+
+
+    info->setInfo();
+    info->show();
+
+}
+```
