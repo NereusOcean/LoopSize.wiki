@@ -93,3 +93,54 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->RotateMenu->hide();
 }
 ```
+# 2.2Слот обработки загрузки изображения on_open_triggered()
+
+void MainWindow::on_actionOpen_file_triggered()
+
+В слоте вызывается функция QFileDialog::getOpenFileName(), которая отображает окно выбора пути для загрузки изображения. После этого
+ 
+запускается функция loadImage() класса Image, которая возвращает номер ошибки. Если в ходе выполнения функции loadImage() возникают ошибки, то запускается функция QMessageBox::critical(), которая выводит окно с ошибкой. Если ошибку в ходе выполнения функций не обнаружилось, то происходит дальнейшая проверка на версию bmp файла, в случае успешной проверки - изображение функцией update() класса MyGraphicView загружается на сцену и функцией addWidget() добавляется к виджету. В конце работы функция заполняет структуру information класса Info сведениями об изображении.
+```
+void MainWindow::on_actionOpen_file_triggered()
+{
+    QString filePath = QFileDialog::getOpenFileName(nullptr, "Choise picture bmp", "/home", "*.bmp");
+    img->fileSaved = filePath;
+
+    switch(img->loadImage(filePath.toLocal8Bit().constData())){
+        case -1:
+        QMessageBox::critical(this, "Error version", "This version of bmp image is not supported.");
+        img->H = 0;
+        img->W = 0;
+        return;
+    case -2:
+        QMessageBox::critical(this, "Error path", "Wrong path, can't find file.");
+        img->H = 0;
+        img->W = 0;
+        return;
+    case -3:
+        QMessageBox::critical(this, "Error picture", "Blank picture.");
+        img->H = 0;
+        img->W = 0;
+        return;
+    case -4:
+        QMessageBox::critical(this, "Error size", "File size must not exceed 10000x10000 pixels");
+        img->H = 0;
+        img->W = 0;
+        return;
+    default:
+        info->info.name = QFileInfo(filePath).baseName();
+        info->info.path = QFileInfo(filePath).path() + "/" + info->info.name +".bmp";
+        break;
+    }
+    info->info.size = img->bfh.filesize;
+    info->info.width = img->bih.width;
+    info->info.height = img->bih.height;
+    info->info.isReadable = QFileInfo(filePath).isReadable();
+    info->info.isWriteable = QFileInfo(filePath).isWritable();
+    image = filePath;
+    w =  ui->windowOfPic->width();
+    h =  ui->windowOfPic->height();
+    ui->windowOfPic->setPixmap(image.scaled(w,h, Qt::KeepAspectRatio));
+
+}
+```
